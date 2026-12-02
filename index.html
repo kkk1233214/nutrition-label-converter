@@ -1,0 +1,285 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>营养标签换算器｜每100g ↔ 每100kJ</title>
+  <meta name="description" content="一个面向食品营养标签的换算工具：在每100g与每100kJ之间双向换算蛋白质、脂肪、碳水化合物、钠等营养素，并计算NRV%。">
+  <meta name="theme-color" content="#1f6f5c">
+  <meta property="og:title" content="营养标签换算器｜每100g ↔ 每100kJ">
+  <meta property="og:description" content="看懂营养标签，在100g与100kJ之间自由换算。">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="营养标签换算器首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 27c0-8 4-13 11-14-1 9-5 14-11 14Z" fill="currentColor" opacity=".92"/>
+            <path d="M16 27C10 27 5 23 4 15c7 1 11 5 12 12Z" fill="currentColor" opacity=".55"/>
+            <path d="M16 27V13" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>营养标签换算器</strong>
+          <small>每 100g ↔ 每 100kJ</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#converter">开始换算</a>
+        <a href="#how">换算说明</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">AI + 食品 · 课程实践</span>
+          <h1>看懂营养标签，<br><em>在 100g 与 100kJ 之间<br>自由换算</em></h1>
+          <p class="hero-lead">同一包食品，营养成分表可能按每 100g 标，也可能按每 100kJ 标。换算一下，比较才公平。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#converter">开始换算</a>
+            <a class="btn btn-ghost" href="#how">看看公式</a>
+          </div>
+          <ul class="hero-points">
+            <li>双向换算，输入口径可切换</li>
+            <li>自动计算 NRV% 与能量密度</li>
+            <li>支持复制、CSV 导出与打印</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-orbit orbit-one"></div>
+          <div class="hero-orbit orbit-two"></div>
+          <div class="label-card">
+            <div class="label-card-head">
+              <span>营养成分表</span>
+              <span class="label-card-tag">每 100g</span>
+            </div>
+            <div class="label-card-row label-card-row-strong">
+              <span>能量</span><span>380 kJ</span>
+            </div>
+            <div class="label-card-row"><span>蛋白质</span><span>6.5 g</span></div>
+            <div class="label-card-row"><span>脂肪</span><span>3.2 g</span></div>
+            <div class="label-card-row"><span>碳水化合物</span><span>5.0 g</span></div>
+            <div class="label-card-row"><span>钠</span><span>55 mg</span></div>
+            <div class="label-card-divider"></div>
+            <div class="label-card-foot">
+              <span>换算到每 100kJ</span>
+              <span class="label-card-arrow">→</span>
+            </div>
+          </div>
+          <div class="floating-chip chip-kcal">1 kcal = 4.184 kJ</div>
+          <div class="floating-chip chip-nrv">NRV% 一目了然</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="converter container" id="converter">
+      <div class="section-heading">
+        <span class="section-kicker">换算工作台</span>
+        <h2>输入一次，两种口径同时看</h2>
+        <p>先填食品能量，再填营养素。默认按每 100g 输入，也可以切换成每 100kJ 反推每 100g。</p>
+      </div>
+
+      <div class="workspace">
+        <form class="panel input-panel" id="converterForm" novalidate>
+          <div class="panel-head">
+            <div>
+              <span class="panel-step">01</span>
+              <h3>填写营养数据</h3>
+            </div>
+            <span class="panel-badge">必填：能量</span>
+          </div>
+
+          <div class="mode-switch" role="group" aria-label="选择换算方向">
+            <button type="button" class="mode-btn is-active" data-mode="to100kj" aria-pressed="true">
+              每100g <span>→</span> 每100kJ
+            </button>
+            <button type="button" class="mode-btn" data-mode="to100g" aria-pressed="false">
+              每100kJ <span>→</span> 每100g
+            </button>
+          </div>
+          <p class="mode-hint" id="modeHint">当前输入口径：每 100g 食品中的含量。</p>
+
+          <div class="field field-energy">
+            <label for="energy">食品能量 <span class="label-unit">kJ / 100g</span></label>
+            <div class="input-wrap">
+              <input id="energy" name="energy" type="number" inputmode="decimal" min="1" max="5000" step="1" value="" placeholder="例如 380" required>
+              <span class="input-unit">kJ</span>
+            </div>
+            <p class="hint" id="energyHint">约 90.8 kcal / 100g。能量是换算的基准，必须大于 0。</p>
+          </div>
+
+          <div class="nutrient-fields" id="nutrientFields"></div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary btn-block" type="submit">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              开始换算
+            </button>
+            <button class="btn btn-quiet" type="button" id="resetBtn">重置</button>
+          </div>
+          <p class="form-error" id="formError" role="alert"></p>
+
+          <div class="example-block">
+            <div class="example-head">
+              <span>没有数据？试试示例</span>
+              <span class="example-note">点击即填入</span>
+            </div>
+            <div class="example-chips">
+              <button type="button" class="chip" data-example="yogurt">高蛋白酸奶</button>
+              <button type="button" class="chip" data-example="bread">全麦面包</button>
+              <button type="button" class="chip" data-example="chips">薯片</button>
+            </div>
+          </div>
+        </form>
+
+        <section class="panel result-panel" id="resultPanel" aria-live="polite">
+          <div class="panel-head">
+            <div>
+              <span class="panel-step">02</span>
+              <h3>换算结果</h3>
+            </div>
+            <span class="panel-badge panel-badge-soft" id="resultBadge">等待输入</span>
+          </div>
+
+          <div class="summary-grid" id="summaryGrid">
+            <div class="summary-card">
+              <span class="summary-label">能量密度</span>
+              <strong class="summary-value" id="summaryEnergy">—</strong>
+              <span class="summary-sub" id="summaryEnergyKcal">—</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">100 kJ 相当于</span>
+              <strong class="summary-value" id="summaryWeight">—</strong>
+              <span class="summary-sub">克食品</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">换算系数</span>
+              <strong class="summary-value" id="summaryFactor">—</strong>
+              <span class="summary-sub">每 100kJ 相对每 100g</span>
+            </div>
+          </div>
+
+          <div class="result-table-wrap">
+            <table class="result-table">
+              <caption class="sr-only">每100g与每100kJ营养素换算结果</caption>
+              <thead>
+                <tr>
+                  <th scope="col">营养素</th>
+                  <th scope="col">每 100g</th>
+                  <th scope="col">每 100kJ</th>
+                  <th scope="col">NRV%<span class="th-note">/100g</span></th>
+                </tr>
+              </thead>
+              <tbody id="resultBody">
+                <tr class="empty-row">
+                  <td colspan="4">
+                    <div class="empty-state">
+                      <span class="empty-icon" aria-hidden="true">⇄</span>
+                      <strong>结果会出现在这里</strong>
+                      <span>填写左侧数据，或点击一个示例。</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn btn-small" type="button" id="copyBtn" disabled>复制结果</button>
+            <button class="btn btn-small" type="button" id="csvBtn" disabled>导出 CSV</button>
+            <button class="btn btn-small" type="button" id="printBtn" disabled>打印 / PDF</button>
+          </div>
+          <p class="result-footnote">NRV% 按中国营养素参考值计算：能量 8400 kJ、蛋白质 60 g、脂肪 60 g、碳水化合物 300 g、钠 2000 mg。结果保留合理小数位，仅供标签换算参考。</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="how container" id="how">
+      <div class="section-heading section-heading-center">
+        <span class="section-kicker">换算逻辑</span>
+        <h2>两个公式，来回都能算</h2>
+        <p>核心只有一件事：先算出“每 100kJ 对应多少克食品”，再按比例缩放。</p>
+      </div>
+      <div class="formula-grid">
+        <article class="formula-card">
+          <span class="formula-tag">100g → 100kJ</span>
+          <div class="formula">每100kJ = 每100g × <span class="frac"><span>100</span><span>能量(kJ/100g)</span></span></div>
+          <p>能量越高，100kJ 对应的食品重量越小，营养素数值通常也越小。</p>
+        </article>
+        <article class="formula-card">
+          <span class="formula-tag">100kJ → 100g</span>
+          <div class="formula">每100g = 每100kJ × <span class="frac"><span>能量(kJ/100g)</span><span>100</span></span></div>
+          <p>知道食品能量密度后，就能把每 100kJ 的标示值还原成每 100g。</p>
+        </article>
+      </div>
+      <div class="example-band">
+        <div class="example-band-copy">
+          <span class="section-kicker">一个小例子</span>
+          <h3>380 kJ / 100g 的酸奶，蛋白质 6.5 g / 100g</h3>
+          <p>换算系数 = 100 ÷ 380 ≈ 0.263。每 100kJ 的蛋白质 ≈ 6.5 × 0.263 ≈ 1.71 g。</p>
+        </div>
+        <div class="example-band-visual" aria-hidden="true">
+          <div class="mini-row"><span>蛋白质 / 100g</span><strong>6.5 g</strong></div>
+          <div class="mini-arrow">× 0.263</div>
+          <div class="mini-row mini-row-accent"><span>蛋白质 / 100kJ</span><strong>1.71 g</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq container" id="faq">
+      <div class="section-heading">
+        <span class="section-kicker">常见问题</span>
+        <h2>换算前，先弄清楚这几件事</h2>
+      </div>
+      <div class="faq-grid">
+        <details class="faq-item" open>
+          <summary>为什么营养标签要按每 100kJ 标？</summary>
+          <p>按每 100g 比较时，高能量食品容易“看起来”营养素更高；按每 100kJ 比较，更接近“提供同样能量时，谁的营养素更密集”。两种口径没有绝对优劣，关键是要在同一口径下比较。</p>
+        </details>
+        <details class="faq-item">
+          <summary>能量单位 kcal 和 kJ 怎么换？</summary>
+          <p>1 kcal = 4.184 kJ。工具会同时显示 kJ 和 kcal，但营养标签的法定单位通常是 kJ。</p>
+        </details>
+        <details class="faq-item">
+          <summary>NRV% 是什么？</summary>
+          <p>NRV% 是营养素参考值百分比，表示每 100g 食品提供的某营养素占每日参考值的比例。它不是“每日必须吃这么多”，也不是对所有人的精确建议。</p>
+        </details>
+        <details class="faq-item">
+          <summary>为什么钠的单位是 mg，其他是 g？</summary>
+          <p>中国营养标签中，蛋白质、脂肪、碳水化合物通常以 g 标示，钠以 mg 标示。工具会保留各自单位，并在换算时按同一比例缩放。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>营养标签换算器</strong>
+        <p>《人工智能基础与应用》课程实践 · 食品科学与工程专业</p>
+      </div>
+      <p class="footer-note">结果仅供营养标签换算与学习参考，不构成医疗、营养或消费建议。</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">这个工具需要启用 JavaScript 才能完成换算。</div>
+  </noscript>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
+
